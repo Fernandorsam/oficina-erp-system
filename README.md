@@ -1,70 +1,192 @@
+
 # ERP para Oficina Automotiva (`oficina-erp-system`)
 
-Sistema ERP voltado ao gerenciamento de uma oficina automotiva, modelado a partir do fluxo real de atendimento: do cadastro de clientes e veículos à abertura de Ordem de Serviço (OS), diagnóstico, orçamento com aprovação parcial, execução de serviços, peças/estoque e histórico de alterações.
+Sistema ERP para gerenciamento de uma oficina automotiva, desenvolvido para centralizar cadastros, ordens de serviço, serviços, peças e etapas do atendimento.
 
-> **Documentação detalhada de requisitos:** [README/requeriments.md](README/requeriments.md)
+O projeto representa o fluxo de trabalho de uma oficina, desde o cadastro do cliente e do veículo até o gerenciamento da ordem de serviço, orçamento, serviços e peças utilizadas.
 
----
+**Documentação detalhada dos requisitos:** [README/requeriments.md](README/requeriments.md).
 
 ## Visão geral e fluxo do processo
 
-O sistema busca representar o ciclo operacional da oficina preservando o histórico das decisões e alterações:
+O sistema busca representar o ciclo operacional da oficina, preservando o histórico das decisões e alterações.
 
 ```text
-Cliente + Veículo ──▶ Recepção ──▶ Ordem de Serviço (OS)
-                                        │
-                                        ▼
-                                   Diagnóstico
-                                        │
-                                        ▼
-                                    Orçamento
-                                        │
-                        ┌───────────────┴───────────────┐
-                        ▼                               ▼
-                 Aprovação / Parcial               Pendentes / Recusa
-                        │
-                        ▼
-               Execução (Mecânico)
-                        │
-                        ▼
-               Conclusão e Entrega
-
+Cliente + Veículo
+       |
+       v
+    Recepção
+       |
+       v
+Ordem de Serviço (OS)
+       |
+       v
+   Diagnóstico
+       |
+       v
+   Orçamento
+       |
+       v
+ Aprovação parcial
+       |
+       v
+Execução dos serviços
+       |
+       v
+Conclusão e entrega
 ```
 
-## Principais regras de negócio e requisitos
-* Abertura de OS sem agendamento prévio (RN003): Permite registrar atendimentos imediatos quando o cliente chega sem agendamento.
+## Objetivo
 
-* Aprovação parcial e itens pendentes (RN006, RN007): O cliente pode autorizar apenas parte dos serviços do orçamento, mantendo itens pendentes ou não autorizados para acompanhamento posterior sem perder a OS.
+Centralizar as operações da oficina, permitindo o gerenciamento de clientes, veículos, ordens de serviço, serviços e peças.
 
-* Execução restrita a serviços autorizados (RN009): O mecânico executa apenas os serviços aprovados e registra início, término, observações e status.
+O desenvolvimento acontece de forma incremental, por meio de User Stories (US), com implementação e testes a cada etapa.
 
-* Preservação de histórico (RN008, RN012): Alterações relevantes na OS e no orçamento não devem apagar informações anteriores, mantendo rastreabilidade do processo.
+## Principais regras de negócio
 
-* Escopo e módulos previstos: Cliente, Veículo, Ordem de Serviço, Diagnóstico, Orçamento, Serviço, Peça, Estoque, Mecânico, Fornecedor, Recepção e Administração.
+- **Abertura de OS (RN003):** permite registrar atendimentos sem agendamento prévio.
+- **Aprovação parcial (RN006 e RN007):** o cliente pode autorizar apenas parte dos serviços do orçamento.
+- **Execução de serviços (RN009):** a execução deve respeitar os serviços autorizados.
+- **Preservação de histórico (RN008 e RN012):** alterações relevantes devem manter a rastreabilidade das informações.
+- **Controle de peças e estoque:** o sistema prevê o gerenciamento das peças utilizadas nas ordens de serviço.
 
-## Arquitetura e estado atual da implementação
-* O projeto segue uma evolução incremental com separação de responsabilidades:
+O escopo completo, incluindo requisitos funcionais, não funcionais, perfis de usuários e regras de negócio, está documentado em `README/requeriments.md`.
+
+## Tecnologias
+
+- Node.js
+- Express
+- JavaScript com ES Modules
+- Vitest
+- Supertest
+
+## Arquitetura
+
+O backend utiliza arquitetura em camadas, com separação de responsabilidades:
+
 ```text
-Route ──▶ Controller ──▶ Service ──▶ Repository ──▶ Database
+Routes
+   |
+   v
+Controllers
+   |
+   v
+Services
+   |
+   v
+Repositories
+   |
+   v
+Persistência
 ```
-Backend (backend): Construído com Node.js, Express e ES Modules, com separação entre aplicação (app.js) e inicialização do servidor (server.js). Atualmente conta com fluxo funcional para clientes (GET /api/clientes passando por routes, controllers e services com dados temporários), em evolução para a camada de repositories e persistência em banco de dados.
 
-Frontend (frontend): Estrutura inicial criada para acompanhar a evolução das interfaces.
+- **Routes:** definem os endpoints da API.
+- **Controllers:** recebem as requisições e organizam as respostas HTTP.
+- **Services:** concentram as regras de negócio.
+- **Repositories:** gerenciam o acesso aos dados.
 
-Requisitos e análise (README): Documento completo com perfis (Recepção, Mecânico, Administração), regras de negócio (RN001–RN012), requisitos funcionais (RF001–RF012) e requisitos não funcionais (RNF001–RNF006).
+Atualmente, os repositórios utilizam dados em memória (mock). A integração com banco de dados será desenvolvida posteriormente.
 
-## Como executar localmente
-1 Clone o repositório:
+## Funcionalidades implementadas
+
+| User Story | Funcionalidade |
+|---|---|
+| US-01 | Vínculo entre ordens de serviço e serviços |
+| US-02 | Autorização individual de serviços |
+| US-03 | Cálculo dos totais da ordem de serviço |
+| US-04 | Cadastro e gerenciamento de peças |
+
+### Detalhes
+
+- Associação de serviços a ordens de serviço.
+- Controle individual de autorização dos serviços.
+- Cálculo do total orçado e do total autorizado.
+- Cadastro, consulta, atualização e exclusão de peças.
+- Validação de dados e prevenção de códigos duplicados.
+
+A integração entre peças e ordens de serviço, incluindo o controle de estoque e a proteção contra exclusões indevidas, faz parte da etapa seguinte do desenvolvimento.
+
+## Estrutura do projeto
+
+```text
+oficina-erp-system/
+|
+├── backend/
+│   ├── src/
+│   │   ├── controllers/
+│   │   ├── repositories/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── app.js
+│   │   └── server.js
+│   |
+│   ├── tests/
+│   └── package.json
+|
+├── frontend/
+|
+├── docs/
+│   ├── US-01-vinculo-os-servicos.md
+│   ├── US-02-autorizacao-servicos.md
+│   ├── US-03-calculo-totais-os.md
+│   └── US-04-cadastro-pecas.md
+|
+├── README/
+│   └── requeriments.md
+|
+└── README.md
 ```
-git clone https://github.com/Fernandorsam/oficina-erp-system.git
-```
-2 Instale as dependências e rode o backend:
-```
+
+## Executando o backend
+
+Entre na pasta `backend`:
+
+```bash
 cd backend
 npm install
-npm start
+npm run dev
 ```
-3 Execute os testes (quando configurados no package.json do backend):
+
+O servidor será iniciado em:
+
+```text
+http://localhost:3000
 ```
+
+## Testes automatizados
+
+Os testes são executados com Vitest e Supertest.
+
+Para executar a suíte:
+
+```bash
+cd backend
 npm test
 ```
+
+Último resultado registrado após a implementação da US-04:
+
+- 3 arquivos de teste aprovados.
+- 62 testes aprovados.
+
+## Documentação
+
+Os documentos individuais das User Stories estão na pasta `docs/`.
+
+O levantamento original de requisitos está em:
+
+```text
+README/requeriments.md
+```
+
+## Próximas etapas
+
+O desenvolvimento continuará por User Stories, ampliando a integração entre peças e ordens de serviço, o controle de estoque e as demais funcionalidades previstas nos requisitos.
+
+## Diretrizes do projeto
+
+- Desenvolvimento incremental.
+- Separação de responsabilidades por camadas.
+- Testes antes de avançar para novas funcionalidades.
+- Validação das regras de negócio.
+- Preservação das informações importantes do processo da oficina.
