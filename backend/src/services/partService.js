@@ -5,6 +5,7 @@ import {
   updatePartRepo,
   deletePartRepo,
 } from "../repositories/partRepo.js";
+import { listOsParts } from "../repositories/osPartRepo.js";
 
 class PartService {
   getParts() {
@@ -143,11 +144,20 @@ class PartService {
     }
     return updatePartRepo(partID, updateData);
   }
-  deletePart(id) {
+ deletePart(id) {
     const partID = Number(id);
     this.getPartById(partID);
+
+    const hasActiveLink = listOsParts().some(
+        (osPart) => osPart.partId === partID
+    );
+
+    if (hasActiveLink) {
+        throw new Error("Cannot delete a part linked to a work order.");
+    }
+
     return deletePartRepo(partID);
-  }
+}
 }
 
 const partService = new PartService();
