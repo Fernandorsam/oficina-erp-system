@@ -47,6 +47,10 @@ export const deletePart = (req, res) => {
     partService.deletePart(partId);
     res.status(204).send();
   } catch (error) {
-    res.status(404).json({ error: error.message });
+    if (error.message.includes("linked to a work order")) {
+      res.status(409).json({ error: error.message });
+    } else {
+      res.status(404).json({ error: error.message });
+    }
   }
 };
